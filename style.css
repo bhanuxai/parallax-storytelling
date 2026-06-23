@@ -1,0 +1,646 @@
+/* ==========================================================================
+   Wobble-Beard Underpants Disaster! - Comic Stylesheet
+   ========================================================================== */
+
+/* 1. Playful Comic Book Theme Constants */
+:root {
+    --bg-dark: #120525;
+    --bg-panel: #fffae8;
+    --border-comic: #000000;
+    --accent-magenta: #ff007f;
+    --accent-yellow: #ffd700;
+    --accent-cyan: #00f0ff;
+    --accent-green: #39ff14;
+    
+    --font-heading: 'Fredoka', sans-serif;
+    --font-body: 'Comic Neue', cursive, sans-serif;
+    --font-mono: 'Space Grotesk', sans-serif;
+    
+    --panel-border: 4px solid var(--border-comic);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    background-color: var(--bg-dark);
+    overflow-x: hidden;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: #ffffff;
+    font-family: var(--font-body);
+    font-size: 1.1rem;
+    line-height: 1.7;
+    overflow-x: hidden;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 10px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg-dark);
+}
+::-webkit-scrollbar-thumb {
+    background: var(--accent-yellow);
+    border: 2px solid var(--bg-dark);
+    border-radius: 5px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-magenta);
+}
+
+/* 2. Global Canvas & Screen Overlays */
+#storm-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 2; /* behind panel content */
+    pointer-events: none;
+}
+
+.screen-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 80;
+}
+
+.ink-splatters {
+    opacity: 0.08;
+    background-image: radial-gradient(circle, #fff 10%, transparent 11%),
+                      radial-gradient(circle, #fff 15%, transparent 16%);
+    background-size: 250px 250px, 350px 350px;
+    background-position: 0 0, 100px 100px;
+}
+
+.screen-cracks {
+    opacity: 0;
+    transition: opacity 1.5s ease;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' stroke='%23ff007f' stroke-opacity='0.4' stroke-width='1.5' fill='none'%3E%3Cpath d='M0,50 L20,48 L22,35 L40,30 L45,45 L65,48 L70,30 L100,28'/%3E%3Cpath d='M22,35 L15,10 M40,30 L48,15 L50,0 M65,48 L80,70 L85,100'/%3E%3Cpath d='M45,45 L35,68 L48,85 L42,100'/%3E%3C/svg%3E");
+    background-size: cover;
+    z-index: 85;
+}
+
+.screen-cracks.active {
+    opacity: 1;
+}
+
+/* 3. Scrollbar Indicator Left */
+.scrollbar-indicator {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 6px;
+    height: 100vh;
+    background: rgba(255, 255, 255, 0.05);
+    z-index: 99;
+}
+
+.scrollbar-fill {
+    width: 100%;
+    height: 0%;
+    background: var(--accent-magenta);
+    box-shadow: 0 0 12px var(--accent-magenta);
+}
+
+/* 4. Top Control HUD */
+.control-hud {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 30px;
+    background: rgba(18, 5, 37, 0.95);
+    border-bottom: 3px solid var(--accent-yellow);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    z-index: 100;
+}
+
+.hud-brand {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--accent-yellow);
+    text-shadow: 2px 2px 0px #000;
+}
+
+.hud-stats {
+    display: flex;
+    gap: 25px;
+}
+
+.stat-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.stat-label {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.stat-val {
+    color: var(--accent-cyan);
+    font-size: 1.05rem;
+}
+
+.stat-unit {
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 0.7rem;
+}
+
+.hud-buttons {
+    display: flex;
+    gap: 12px;
+}
+
+.hud-btn {
+    background: var(--bg-dark);
+    border: 2px solid #000;
+    color: var(--border-chalk);
+    padding: 6px 12px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    border-radius: 8px;
+    box-shadow: 3px 3px 0px #000;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.hud-btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0px #000;
+}
+
+.hud-btn.active {
+    background: var(--accent-magenta);
+    color: #fff;
+    box-shadow: 2px 2px 0px #000;
+    transform: translate(1px, 1px);
+}
+
+/* 5. Main Story Container (Rocked by JS) */
+.story-container {
+    width: 100%;
+    transform-origin: center center;
+    transition: transform 0.1s ease-out;
+}
+
+/* 6. Chapter Formatting */
+.story-chapter {
+    padding: 160px 10% 100px 10%;
+    border-bottom: 4px dashed rgba(255, 255, 255, 0.1);
+    position: relative;
+}
+
+.chapter-intro {
+    text-align: center;
+    margin-bottom: 60px;
+}
+
+.chapter-number {
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    letter-spacing: 3px;
+    color: var(--accent-magenta);
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 700;
+}
+
+.chapter-title {
+    font-family: var(--font-heading);
+    font-size: 3.2rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    line-height: 1.1;
+    color: var(--accent-yellow);
+    text-shadow: 4px 4px 0px #000;
+    margin-bottom: 10px;
+}
+
+.chapter-subtitle {
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.6);
+    letter-spacing: 0.5px;
+    font-weight: 700;
+}
+
+.deck-overlay {
+    position: absolute;
+    bottom: -2px;
+    left: -5%;
+    width: 110%;
+    height: 160px;
+    z-index: 12;
+    pointer-events: none;
+    transform-origin: center bottom;
+    will-change: transform;
+}
+
+.deck-svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 -4px 10px rgba(0, 0, 0, 0.8));
+}
+
+/* 7. Asymmetrical Comic Panels */
+.panel-layout {
+    width: 100%;
+    margin-bottom: 80px;
+    display: flex;
+    gap: 40px;
+}
+
+.single-panel {
+    justify-content: center;
+}
+
+.double-panel {
+    justify-content: space-between;
+}
+
+.split-panel {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+}
+
+.comic-panel {
+    position: relative;
+    background-color: var(--bg-panel);
+    border: var(--panel-border);
+    box-shadow: 12px 12px 0px #000000;
+    overflow: hidden;
+    min-height: 360px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-radius: 12px;
+    outline: 5px solid var(--accent-yellow);
+    outline-offset: -5px;
+    
+    /* Reveal transition properties */
+    opacity: 0;
+    transform: translateY(60px) skewY(1.5deg);
+    transition: opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1), 
+                transform 1s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.comic-panel.visible {
+    opacity: 1;
+    transform: translateY(0) skewY(0);
+}
+
+.left-panel {
+    outline-color: var(--accent-magenta);
+}
+
+.right-panel {
+    outline-color: var(--accent-cyan);
+}
+
+/* Custom Warp/Skew classes for comic frame styles */
+.skew-left {
+    transform: skewY(-2deg) translateY(60px);
+}
+.skew-left.visible {
+    transform: skewY(-1deg);
+}
+
+.skew-right {
+    transform: skewY(2deg) translateY(60px);
+}
+.skew-right.visible {
+    transform: skewY(1deg);
+}
+
+.panel-bg {
+    position: absolute;
+    top: -10%;
+    left: -10%;
+    width: 120%;
+    height: 120%;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0.65; /* Brighter for children */
+    z-index: 1;
+    filter: contrast(110%) saturate(135%); /* High saturation color boost */
+    will-change: transform;
+}
+
+.panel-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.95;
+}
+
+.panel-border {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 5px solid var(--border-comic);
+    border-radius: 8px;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.panel-content {
+    position: relative;
+    z-index: 4;
+    padding: 30px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Narrative text speech-bubble blocks */
+.story-text {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #000000;
+    background-color: #ffffff;
+    padding: 20px 25px;
+    border: 3px solid #000;
+    border-radius: 16px;
+    max-width: 90%;
+    box-shadow: 6px 6px 0px #000000;
+    transform: rotate(-1deg);
+    transition: transform 0.2s ease;
+}
+
+.story-text:hover {
+    transform: rotate(1deg) scale(1.02);
+}
+
+.text-left .story-text { align-self: flex-start; }
+.text-right .story-text { align-self: flex-end; }
+.text-center .story-text { align-self: center; }
+
+/* Panel SVG silhouettes */
+.panel-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.lightning-bolt {
+    animation: flashLightning 4s infinite alternate;
+}
+
+@keyframes flashLightning {
+    0%, 90%, 94% { opacity: 0.1; }
+    92%, 96% { opacity: 0.85; filter: drop-shadow(0 0 10px var(--accent-magenta)); }
+}
+
+/* 8. Creature Interactive Elements */
+.interactive-panel-layout {
+    margin-bottom: 100px;
+}
+
+.full-width-panel {
+    min-height: 460px;
+    outline-color: var(--accent-cyan);
+}
+
+.story-text.highlighted {
+    border-color: var(--accent-magenta);
+    margin-bottom: 25px;
+    transform: rotate(0.5deg);
+}
+
+.story-creatures-container {
+    position: relative;
+    width: 100%;
+    height: 250px;
+    background: rgba(0, 0, 0, 0.4);
+    border: 3px dashed var(--accent-yellow);
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.creature-node {
+    position: absolute;
+    cursor: pointer;
+    z-index: 10;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.creature-node:hover {
+    transform: scale(1.3);
+}
+
+.node-ring {
+    animation: nodePulse 1.8s linear infinite;
+    transform-origin: center;
+}
+
+@keyframes nodePulse {
+    0% { transform: scale(0.5); opacity: 1; }
+    100% { transform: scale(1.3); opacity: 0; }
+}
+
+.scan-card {
+    width: 100%;
+    max-width: 450px;
+    margin: 0 auto;
+    padding: 15px 25px;
+    border-radius: 12px;
+    text-align: left;
+}
+
+.glass-hud {
+    background: #fffae8;
+    border: 3px solid #000;
+    box-shadow: 8px 8px 0 #000;
+    color: #000;
+}
+
+.scan-title {
+    font-family: var(--font-heading);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--accent-magenta);
+    border-bottom: 2px solid rgba(0, 0, 0, 0.15);
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+}
+
+.scan-data {
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+/* 9. Shadow Silhouette elements */
+.shadow-whale-wrapper {
+    position: absolute;
+    top: 50%;
+    left: -200px;
+    width: 200px;
+    opacity: 0.75;
+    z-index: 2;
+    transform: translateY(-50%);
+    animation: slideWhaleShadow 20s linear infinite;
+}
+
+@keyframes slideWhaleShadow {
+    0% { left: -220px; }
+    100% { left: 100%; }
+}
+
+/* 10. Epilogue & Ascent button */
+.story-epilogue {
+    padding: 100px 10% 180px 10%;
+    display: flex;
+    justify-content: center;
+}
+
+.epilogue-panel {
+    max-width: 600px;
+    padding: 40px;
+    text-align: center;
+    border-radius: 16px;
+    outline: 4px solid var(--accent-magenta);
+    outline-offset: -6px;
+}
+
+.epilogue-panel h2 {
+    font-family: var(--font-heading);
+    font-size: 2.2rem;
+    color: var(--accent-yellow);
+    margin-bottom: 12px;
+    text-shadow: 3px 3px 0px #000;
+}
+
+.epilogue-panel p {
+    font-size: 1.1rem;
+    color: #000;
+}
+
+.ascent-trigger-btn {
+    background: var(--accent-magenta);
+    border: 3px solid #000;
+    border-radius: 12px;
+    color: #fff;
+    padding: 14px 30px;
+    font-family: var(--font-heading);
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 5px 5px 0 #000;
+    text-shadow: 1px 1px 0px #000;
+}
+
+.ascent-trigger-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 7px 7px 0 #000;
+    background: #ff2299;
+}
+
+.ascent-trigger-btn:active {
+    transform: translateY(1px);
+    box-shadow: 3px 3px 0 #000;
+}
+
+/* 11. Responsive Layout Utility */
+@media (max-width: 1024px) {
+    .story-chapter {
+        padding: 130px 6% 80px 6%;
+    }
+    
+    .chapter-title {
+        font-size: 2.5rem;
+    }
+    
+    .panel-layout {
+        flex-direction: column;
+        gap: 50px;
+    }
+    
+    .split-panel {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .control-hud {
+        padding: 10px 20px;
+    }
+    
+    .hud-brand {
+        font-size: 0.95rem;
+    }
+    
+    .hud-stats {
+        display: none; /* Hide stats in mobile viewports */
+    }
+    
+    .hud-btn span {
+        display: none;
+    }
+    
+    .chapter-title {
+        font-size: 1.8rem;
+    }
+    
+    .comic-panel {
+        min-height: 300px;
+    }
+    
+    .story-text {
+        font-size: 1rem;
+        padding: 12px 18px;
+    }
+}
+
+/* 12. Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .story-container {
+        transform: none !important;
+    }
+    .comic-panel {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+    .shadow-whale-wrapper {
+        animation: none !important;
+        left: 20px !important;
+    }
+}

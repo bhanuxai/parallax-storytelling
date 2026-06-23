@@ -1,0 +1,11 @@
+# System files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+
+# IDE files
+.vscode/
+.idea/
+
+# Local server logs
+*.log
